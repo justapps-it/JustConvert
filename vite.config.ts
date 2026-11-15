@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => ({
       injectManifest: {
         // Only the app shell is precached; engine code is cached on first use
         // (src/sw.ts) and WebAssembly engines by src/core/assets.ts.
-        globPatterns: ['index.html', 'assets/index-*.{js,css}', '*.{svg,png,webmanifest}'],
+        globPatterns: ['index.html', 'assets/index-*.{js,css}', '*.{svg,ico,webmanifest}', 'icons/*.{svg,png}'],
         globIgnores: ['vendor/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },
