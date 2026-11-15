@@ -6,7 +6,10 @@ export type Lang = 'it' | 'en';
 
 const en = {
   tagline: 'Convert any file to any format.',
-  subtitle: 'Private by design: everything happens in your browser. Your files never leave your device.',
+  heroA: 'Any file.',
+  heroB: 'Any format.',
+  formatsNav: 'Formats',
+  subtitle: 'Images, video, audio, documents, archives and 170+ formats. Everything happens in your browser: your files never leave your device.',
   drop: 'Drop files here',
   dropOr: 'or',
   browse: 'choose files',
@@ -71,7 +74,10 @@ export type Key = keyof typeof en;
 
 const it: Record<Key, string> = {
   tagline: 'Converti qualsiasi file in qualsiasi formato.',
-  subtitle: 'Privato per costruzione: tutto avviene nel tuo browser. I tuoi file non lasciano mai il dispositivo.',
+  heroA: 'Qualsiasi file.',
+  heroB: 'In qualsiasi formato.',
+  formatsNav: 'Formati',
+  subtitle: 'Immagini, video, audio, documenti, archivi e oltre 170 formati. Tutto avviene nel tuo browser: i file non lasciano mai il dispositivo.',
   drop: 'Trascina qui i file',
   dropOr: 'oppure',
   browse: 'scegli i file',

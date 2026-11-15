@@ -185,13 +185,17 @@ export default function App() {
     <I18nContext.Provider value={{ lang, t, setLang }}>
       <div className={`app ${dragging ? 'dragging' : ''}`}>
         <header className="top">
-          <a className="brand" href="/" aria-label="JustConvert">
-            <Logo />
-            <span>
-              <b>just</b>Convert
-            </span>
+          <a className="brand" href="/" aria-label="JustConvert, home">
+            <img src="/icon.svg" alt="" width="32" height="32" />
+            <span>JustConvert</span>
           </a>
           <nav className="top-actions">
+            <a className="nav-link hide-sm" href="#formats">
+              {t('formatsNav')}
+            </a>
+            <a className="nav-link hide-sm" href="https://www.justapps.it">
+              JustApps
+            </a>
             {installEvent && (
               <button type="button" className="btn ghost small" onClick={() => installEvent.prompt().then(() => setInstallEvent(null))}>
                 {t('install')}
@@ -224,11 +228,17 @@ export default function App() {
 
         <main>
           <section className="hero">
-            <h1>{t('tagline')}</h1>
+            <p className="eyebrow">convert.justapps.it</p>
+            <h1>
+              {t('heroA')}
+              <br />
+              <span>{t('heroB')}</span>
+            </h1>
             <p className="lead">{t('subtitle')}</p>
           </section>
 
-          <section
+          <section className="workspace">
+          <div
             className={`drop ${q.items.length ? 'compact' : ''}`}
             onClick={() => fileInput.current?.click()}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && fileInput.current?.click()}
@@ -257,10 +267,10 @@ export default function App() {
               <strong>{t('drop')}</strong> {t('dropOr')} <span className="link">{t('browse')}</span>
             </div>
             {!q.items.length && <div className="drop-hint">{t('dropHint')}</div>}
-          </section>
+          </div>
 
           {q.items.length > 0 && (
-            <section className="queue">
+            <div className="queue">
               {(q.items.length > 1 || done.length > 0) && (
                 <div className="toolbar">
                   {commonRoutes && commonRoutes.size > 0 && (
@@ -313,8 +323,9 @@ export default function App() {
                   />
                 ))}
               </ul>
-            </section>
+            </div>
           )}
+          </section>
 
           <p className="privacy">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -336,9 +347,9 @@ export default function App() {
             </ol>
           </section>
 
-          <section className="catalog">
+          <section className="catalog" id="formats">
             <h2>{t('formatsTitle')}</h2>
-            <p className="muted">{t('formatsCount', { n: formatCount })}</p>
+            <p className="section-lead">{t('formatsCount', { n: formatCount })}</p>
             <div className="catalog-grid">
               {CATEGORY_ORDER.filter((c) => c !== 'other').map((cat) => {
                 const list = FORMATS.filter((f) => f.category === cat && f.id !== 'files');
@@ -346,7 +357,7 @@ export default function App() {
                   <details key={cat} className="catalog-cat">
                     <summary>
                       <span>{loc(CATEGORY_NAMES[cat], lang)}</span>
-                      <span className="muted small">{list.length}</span>
+                      <span className="count">{list.length}</span>
                     </summary>
                     <div className="catalog-list">
                       {list.map((f) => (
@@ -364,12 +375,9 @@ export default function App() {
         </main>
 
         <footer className="foot">
-          <div>
+          <p>
             {t('madeBy')}{' '}
-            <a href="https://justapps.it" target="_blank" rel="noreferrer">
-              justapps
-            </a>{' '}
-            · {t('openSource')},{' '}
+            <a href="https://www.justapps.it">JustApps</a> · {t('openSource')},{' '}
             <a href={REPO} target="_blank" rel="noreferrer">
               {t('license')}
             </a>
@@ -377,14 +385,12 @@ export default function App() {
               <>
                 {' · '}
                 <a href={DONATE} target="_blank" rel="noreferrer">
-                  {t('donate')} ♥
+                  {t('donate')}
                 </a>
               </>
             )}
-          </div>
-          <div className="muted small">
-            FFmpeg · ImageMagick · Pandoc · PDF.js · libarchive · SheetJS · three.js
-          </div>
+          </p>
+          <p>FFmpeg · ImageMagick · Pandoc · PDF.js · libarchive · 7-Zip · SheetJS · three.js</p>
         </footer>
 
         {dragging && (
@@ -397,18 +403,4 @@ export default function App() {
   );
 }
 
-function Logo() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--accent)" />
-          <stop offset="1" stopColor="var(--accent-2)" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#lg)" />
-      <path d="M18 26h22l-6-6M46 38H24l6 6" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
