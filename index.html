@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>JustConvert — Converti qualsiasi file in qualsiasi formato</title>
+    <meta name="description" content="Convert any file to any format for free: images, video, audio, documents, PDF, e-books, archives, fonts, 3D models. Private: everything runs in your browser. Open source by justapps." />
+    <meta name="theme-color" content="#6d5efc" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href="https://convert.justapps.it/" />
+    <meta property="og:title" content="JustConvert — any file to any format" />
+    <meta property="og:description" content="Free, private, open-source file converter that runs entirely in your browser." />
+    <meta property="og:url" content="https://convert.justapps.it/" />
+    <meta property="og:image" content="https://convert.justapps.it/icon-512.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <script>
+      try {
+        var t = localStorage.getItem('jc-theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>JustConvert needs JavaScript: all conversions run in your browser.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
