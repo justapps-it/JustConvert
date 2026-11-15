@@ -228,7 +228,6 @@ export default function App() {
 
         <main>
           <section className="hero">
-            <p className="eyebrow">convert.justapps.it</p>
             <h1>
               {t('heroA')}
               <br />
