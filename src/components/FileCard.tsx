@@ -16,15 +16,10 @@ interface Props {
   onRemove(): void;
 }
 
-const CATEGORY_HUE: Record<string, number> = {
-  image: 160, video: 280, audio: 330, document: 220, ebook: 30, spreadsheet: 140, presentation: 15,
-  data: 190, archive: 45, font: 250, model: 300, subtitle: 200, text: 210, other: 0,
-};
-
 export function Badge({ format }: { format: string }) {
   const f = getFormat(format);
   return (
-    <span className="badge" style={{ '--hue': CATEGORY_HUE[f.category] } as React.CSSProperties}>
+    <span className="badge">
       {(f.exts[0] && !f.exts[0].includes('.') ? f.exts[0] : f.id).toUpperCase().slice(0, 5)}
     </span>
   );
@@ -82,7 +77,7 @@ export function FileCard({ item, onTarget, onFormat, onOption, onConvert, onRemo
             />
           )}
           {item.status === 'done' ? (
-            <button type="button" className="btn primary" onClick={() => saveAll(item.outputs, `${item.file.name}.zip`)}>
+            <button type="button" className="btn accent" onClick={() => saveAll(item.outputs, `${item.file.name}.zip`)}>
               {t('download')}
             </button>
           ) : (
