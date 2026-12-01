@@ -186,7 +186,7 @@ export default function App() {
       <div className={`app ${dragging ? 'dragging' : ''}`}>
         <header className="top">
           <a className="brand" href="/" aria-label="JustConvert, home">
-            <img src="/favicon.svg?v=2" alt="" width="32" height="32" />
+            <img src="/favicon.svg?v=3" alt="" width="32" height="32" />
             <span>JustConvert</span>
           </a>
           <nav className="top-actions">

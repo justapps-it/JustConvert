@@ -142,7 +142,6 @@ main {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  image-rendering: pixelated;
 }
 .top-actions {
   display: flex;
