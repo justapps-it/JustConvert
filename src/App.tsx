@@ -10,15 +10,7 @@ import { useQueue } from './useQueue';
 const REPO = 'https://github.com/justapps-it/JustConvert';
 const DONATE = import.meta.env.VITE_DONATE_URL as string | undefined;
 
-type Theme = 'light' | 'dark' | 'auto';
 
-function readPref<T extends string>(key: string, fallback: T): T {
-  try {
-    return (localStorage.getItem(key) as T) || fallback;
-  } catch {
-    return fallback;
-  }
-}
 function writePref(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
@@ -43,16 +35,10 @@ export default function App() {
     document.title = `JustConvert — ${translator(lang)('tagline')}`;
   }, [lang]);
 
-  const [theme, setTheme] = useState<Theme>(() => readPref<Theme>('jc-theme', 'auto'));
   useEffect(() => {
-    if (theme === 'auto') delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = theme;
-    writePref('jc-theme', theme);
-  }, [theme]);
-  const toggleTheme = () => {
-    const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    setTheme(dark ? 'light' : 'dark');
-  };
+    // Just UI is dark only.
+    document.documentElement.dataset.theme = 'dark';
+  }, []);
 
   const q = useQueue();
   const [dragging, setDragging] = useState(false);
@@ -186,8 +172,10 @@ export default function App() {
       <div className={`app ${dragging ? 'dragging' : ''}`}>
         <header className="top">
           <a className="brand" href="/" aria-label="JustConvert, home">
-            <img src="/favicon.svg?v=3" alt="" width="32" height="32" />
-            <span>JustConvert</span>
+            <img src="/icons/just-convert.svg?v=5" alt="" width="36" height="36" />
+            <span className="wordmark">
+              <span>just </span>Convert
+            </span>
           </a>
           <nav className="top-actions">
             <a className="nav-link hide-sm" href="#formats">
@@ -209,11 +197,6 @@ export default function App() {
               title={t('language')}
             >
               <span className="lang">{lang === 'it' ? 'EN' : 'IT'}</span>
-            </button>
-            <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={t('theme')} title={t('theme')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" fill="currentColor" />
-              </svg>
             </button>
             <a className="icon-btn" href={REPO} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
               <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
