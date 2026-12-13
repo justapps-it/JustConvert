@@ -1,0 +1,5 @@
+[package]
+name = "justconvert"
+title = "JustConvert"
+app_id = "it.justapps.convert"
+version = "1.0.0"
