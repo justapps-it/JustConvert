@@ -22,6 +22,14 @@ let fatto = ""
 let errore = ""
 let qualita = "buona"
 
+# Tutti i file dello stesso tipo della cartella, uno a ogni tic della
+# finestra: quelli che restano, quanti erano, quanti sono andati.
+let coda = []
+let totale = 0
+let riusciti = 0
+# Gli ultimi file fatti, il più nuovo in cima.
+let recenti = []
+
 # I programmi che ci sono: il nome con cui avviarli, o "".
 let programmi = {"ffmpeg": "", "magick": "", "pandoc": "", "libreoffice": ""}
 
@@ -243,14 +251,21 @@ fn converti()
     errore = ""
     if file == nil or formato == ""
         return
-    let da = file["percorso"]
+    match converti_file(file["percorso"])
+        Ok(a) =>
+            fatto = a
+            vai(cartella)
+        Err(e) => errore = "Non è andata: {e}"
+
+# Converte un file nel formato scelto; Ok(il file nuovo).
+fn converti_file(da)
     let a = destinazione(da, estensione(formato))
     let p = serve(tipo, formato)
     if p != ""
-        cerca_programmi()
         if programmi[p] == ""
-            errore = "Per questa conversione serve {nome_programma(p)}: installalo dal Negozio e riprova."
-            return
+            cerca_programmi()
+        if programmi[p] == ""
+            return Err("per questa conversione serve {nome_programma(p)}: installalo dal Negozio e riprova")
     let esito = Ok(nil)
     if p == "ffmpeg"
         esito = esegui(programmi[p], argomenti_ffmpeg(da, a, formato))
@@ -264,9 +279,52 @@ fn converti()
         esito = con_dati(da, a)
     match esito
         Ok(v) =>
-            fatto = a
-            vai(cartella)
-        Err(e) => errore = "Non è andata: {e}"
+            recenti.insert(0, {"nome": path.name(a), "percorso": a, "formato": upper(formato)})
+            if len(recenti) > 8
+                recenti.pop()
+            return Ok(a)
+        Err(e) => return Err(e)
+
+# I file della cartella con la stessa estensione di quello scelto.
+fn simili()
+    if file == nil
+        return []
+    let e = lower(path.ext(file["nome"]))
+    return filter(voci, |v| not v["cartella"] and lower(path.ext(v["nome"])) == e)
+
+fn converti_tutti()
+    fatto = ""
+    errore = ""
+    if formato == ""
+        return
+    coda = map(simili(), |v| v["percorso"])
+    totale = len(coda)
+    riusciti = 0
+
+fn ferma()
+    coda = []
+
+fn ogni()
+    if len(coda) > 0
+        return 30
+    return 0
+
+fn tic()
+    if len(coda) == 0
+        return
+    let da = coda[0]
+    coda = coda.slice(1)
+    match converti_file(da)
+        Ok(a) => riusciti += 1
+        Err(e) => errore = "{path.name(da)}: {e}"
+    if len(coda) == 0
+        fatto = "{riusciti} file su {totale} in {upper(formato)}, nella cartella"
+        vai(cartella)
+
+fn fatti_finora()
+    if totale == 0
+        return 0.0
+    return float(totale - len(coda)) / float(totale)
 
 # LibreOffice sceglie il nome da sé (lo stesso, con l'estensione nuova):
 # converte in una cartella temporanea e poi sposta il file al suo posto.
@@ -320,9 +378,14 @@ vai(casa)
 cerca_programmi()
 
 view
-    window "JustConvert" width: 980, height: 660, accent: "#2979FF"
+    window "JustConvert" width: 980, height: 660, accent: "#2979FF", every: ogni() -> tic()
         split
             column width: 300, gap: 10
+                row gap: 12
+                    image "icon.png" width: 44, height: 44, radius: 11
+                    column gap: 0
+                        label "JustConvert" weight: "bold"
+                        label "Video, audio, immagini e documenti" size: 12, color: "muted"
                 header "File" description: cartella
                     button "" icon: "arrow-up", tooltip: "Cartella sopra" -> su()
                     button "" icon: "home", tooltip: "Home" -> vai(casa)
@@ -345,6 +408,11 @@ view
                     if errore != ""
                         alert errore tone: "warning"
                     empty "Scegli un file" icon: "file-input", description: "A sinistra, nelle tue cartelle: il file nuovo andrà accanto all'originale"
+                    if len(recenti) > 0
+                        section "Fatti di recente" trailing: "{len(recenti)}"
+                        list
+                            for r in recenti
+                                item r["nome"] icon: "file-check", trailing: r["formato"] -> mostra(r["percorso"])
                     card
                         feature "Audio e video" icon: "film", description: "MP4, WebM, MKV, GIF, MP3, WAV, FLAC… con FFmpeg"
                         feature "Immagini" icon: "image", description: "PNG, JPG, WebP, GIF, TIFF, PDF… con ImageMagick"
@@ -364,8 +432,14 @@ view
                             button "Alta" selected: qualita == "alta" -> imposta_qualita("alta")
                     if serve(tipo, formato) != "" and programmi[serve(tipo, formato)] == ""
                         alert "Serve {nome_programma(serve(tipo, formato))}: cercalo nel Negozio e installalo." tone: "info"
-                    row
+                    if len(coda) > 0
+                        progress fatti_finora() text: "Converto {totale - len(coda)} di {totale}…"
+                    row gap: 10
                         spacer
+                        if len(coda) > 0
+                            button "Ferma" icon: "square" -> ferma()
+                        elif len(simili()) > 1
+                            button "Tutti i {len(simili())} file .{lower(path.ext(file["nome"]))}" icon: "files", tooltip: "Converte tutti quelli della cartella, uno dopo l'altro" -> converti_tutti()
                         button "Converti in {upper(formato)}" icon: "refresh-cw", style: "primary" -> converti()
                     if errore != ""
                         alert errore tone: "warning"
